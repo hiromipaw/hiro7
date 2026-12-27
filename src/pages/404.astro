@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BASE } from '../lib/base';
+const base = BASE;
+---
+
+<BaseLayout title="Not found">
+  <section class="not-found">
+    <h1>404</h1>
+    <p>This page does not exist.</p>
+    <a href={base}>Back to home</a>
+  </section>
+</BaseLayout>

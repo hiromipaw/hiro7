@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import { BASE } from '../lib/base';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+
+const base = BASE;
+const siteTitle = 'Hiro7';
+const siteDescription =
+  'Silvia Puglisi — privacy engineer, security researcher, and open-source contributor.';
+
+const nav = [
+  { href: `${base}`, label: 'Home' },
+  { href: `${base}about/`, label: 'About' },
+  { href: `${base}publications/`, label: 'Publications' },
+  { href: `${base}press/`, label: 'Press' },
+  { href: `${base}talks/`, label: 'Talks' },
+  { href: `${base}projects/`, label: 'Projects' },
+  { href: `${base}resume/`, label: 'Resume' },
+  { href: 'https://mastodon.social/@nopressure', label: 'Fediverse ↗', external: true },
+];
+
+const pageTitle = title && title !== siteTitle ? `${title} · ${siteTitle}` : siteTitle;
+const pageDescription = description || siteDescription;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="theme-color" content="#f4f1ea" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={base} aria-label="Hiro7 home">
+        <span class="brand-mark" aria-hidden="true">7</span>
+        <span>Hiro7</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        {nav.map((item) =>
+          item.external ? (
+            <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
+          ) : (
+            <a href={item.href}>{item.label}</a>
+          )
+        )}
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <span>&copy; {new Date().getFullYear()} Hiro7</span>
+      <span>No cookies. No analytics. No newsletter pop-up.</span>
+      <a href="https://github.com/hiromipaw" target="_blank" rel="noopener noreferrer">github.com/hiromipaw ↗</a>
+      <a href="https://mastodon.social/@nopressure" target="_blank" rel="noopener noreferrer">@nopressure ↗</a>
+    </footer>
+  </body>
+</html>

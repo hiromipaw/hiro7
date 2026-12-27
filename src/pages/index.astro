@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../lib/format';
+import { readingTime } from '../lib/readingTime';
+import { BASE } from '../lib/base';
+
+const base = BASE;
+
+const posts = (await getCollection('posts'))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .map((post) => ({ post, minutes: readingTime(post.body ?? '') }));
+---
+
+<BaseLayout title="Hiro7">
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="kicker">Silvia Puglisi &middot; Barcelona, EU</p>
+    <h1 id="hero-title">Privacy, security <span class="serif">and the open web.</span></h1>
+    <p class="intro">
+      I'm a privacy engineer and security researcher. I lead the network health
+      team at the Tor Project, and I write here about privacy, anonymity
+      networks, and the infrastructure of the internet.
+    </p>
+  </section>
+
+  <section class="writing" aria-labelledby="writing-title">
+    <div class="section-head">
+      <h2 id="writing-title">Writing</h2>
+      <span class="count">{String(posts.length).padStart(2, '0')}</span>
+    </div>
+
+    <div class="post-list">
+      {posts.map(({ post, minutes }) => (
+        <article class="post">
+          <div class="post-date">{formatDate(post.data.pubDate)}</div>
+          <div class="post-main">
+            <h3>
+              <a href={`${base}${post.id}/`}>{post.data.title}</a>
+            </h3>
+            <p>{post.data.description}</p>
+            <ul class="tags" aria-label="Meta">
+              <li>{minutes} min read</li>
+              {post.data.tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

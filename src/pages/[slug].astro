@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../lib/format';
+import { readingTime } from '../lib/readingTime';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  const pages = await getCollection('pages');
+  return [
+    ...posts.map((entry) => ({
+      params: { slug: entry.id },
+      props: { entry, kind: 'post' as const },
+    })),
+    ...pages.map((entry) => ({
+      params: { slug: entry.id },
+      props: { entry, kind: 'page' as const },
+    })),
+  ];
+}
+
+const { entry, kind } = Astro.props;
+const { Content } = await render(entry);
+
+const data = entry.data as { pubDate?: Date; updated?: Date; tags?: string[] };
+const pubDate = kind === 'post' ? data.pubDate : undefined;
+const updated = kind === 'post' ? data.updated : undefined;
+const tags = kind === 'post' ? data.tags ?? [] : [];
+const minutes = readingTime(entry.body ?? '');
+
+const meta = pubDate
+  ? `${formatDate(pubDate)} · ${minutes} min read${updated ? ` · updated ${formatDate(updated)}` : ''}`
+  : '';
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description}>
+  <article class="single">
+    <header class="page-header">
+      {pubDate && (
+        <p class="kicker">{meta}</p>
+      )}
+      <h1>{entry.data.title}</h1>
+      {tags.length > 0 && (
+        <ul class="tags" aria-label="Tags">
+          {tags.map((tag) => <li>{tag}</li>)}
+        </ul>
+      )}
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
